@@ -1,4 +1,5 @@
 import csv
+import argparse
 import config
 def load_data(filepath):
     """Load a CSV file and return headers + rows as a list of dicts."""
@@ -52,8 +53,16 @@ def check_outliers(rows, numeric_cols):
     return outliers
 
 if __name__ == "__main__":
-    headers, rows = load_data(config.DATA_PATH)
-    print(f"Loaded {len(rows)} rows, {len(headers)} columns\n")
+    parser = argparse.ArgumentParser(description="Sentinel — ML dataset health checker")
+    parser.add_argument("--file", type=str, default=config.DATA_PATH, help="Path to CSV file")
+    parser.add_argument("--target", type=str, default=config.TARGET_COLUMN, help="Target column for class balance check")
+    args = parser.parse_args()
+
+    headers, rows = load_data(args.file)
+    print(f"\n============================")
+    print(f"  SENTINEL — HEALTH REPORT")
+    print(f"  {args.file} | {len(rows)} rows, {len(headers)} cols")
+    print(f"============================\n")
 
     total, missing = check_missing(headers, rows)
     print("MISSING VALUES")
@@ -62,8 +71,8 @@ if __name__ == "__main__":
         flag = "✗" if pct > 20 else "⚠" if pct > 5 else "✓"
         print(f"  {col:<12} {count:>4} / {total}  ({pct:.1f}%)  {flag}")
 
-    print(f"\nCLASS BALANCE → {config.TARGET_COLUMN}")
-    counts = check_imbalance(rows, config.TARGET_COLUMN)
+    print(f"\nCLASS BALANCE → {args.target}")
+    counts = check_imbalance(rows, args.target)
     for val, count in counts.items():
         pct = count / total * 100
         print(f"  {val}   {count}  ({pct:.1f}%)")
@@ -72,3 +81,5 @@ if __name__ == "__main__":
     outliers = check_outliers(rows, config.NUMERIC_COLUMNS)
     for col, count in outliers.items():
         print(f"  {col:<12} {count:>4} outliers detected")
+
+    print("\n============================")
