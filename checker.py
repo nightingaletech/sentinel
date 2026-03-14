@@ -1,5 +1,5 @@
 import csv
-
+import config
 def load_data(filepath):
     """Load a CSV file and return headers + rows as a list of dicts."""
     rows = []
@@ -52,7 +52,7 @@ def check_outliers(rows, numeric_cols):
     return outliers
 
 if __name__ == "__main__":
-    headers, rows = load_data("titanic.csv")
+    headers, rows = load_data(config.DATA_PATH)
     print(f"Loaded {len(rows)} rows, {len(headers)} columns\n")
 
     total, missing = check_missing(headers, rows)
@@ -62,14 +62,13 @@ if __name__ == "__main__":
         flag = "✗" if pct > 20 else "⚠" if pct > 5 else "✓"
         print(f"  {col:<12} {count:>4} / {total}  ({pct:.1f}%)  {flag}")
 
-    print("\nCLASS BALANCE → Survived")
-    counts = check_imbalance(rows, "Survived")
+    print(f"\nCLASS BALANCE → {config.TARGET_COLUMN}")
+    counts = check_imbalance(rows, config.TARGET_COLUMN)
     for val, count in counts.items():
         pct = count / total * 100
         print(f"  {val}   {count}  ({pct:.1f}%)")
 
     print("\nOUTLIERS (IQR method)")
-    numeric_cols = ["Age", "Fare", "SibSp", "Parch"]
-    outliers = check_outliers(rows, numeric_cols)
+    outliers = check_outliers(rows, config.NUMERIC_COLUMNS)
     for col, count in outliers.items():
         print(f"  {col:<12} {count:>4} outliers detected")
